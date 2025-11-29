@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Campus Navigator - Baidu Map</title>
+    <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+    </style>
+
+    <script src="https://api.map.baidu.com/api?v=3.0&ak=CdVaFlfFhMHFnfU4riUMheXmYMn8960Y"></script>
+</head>
+<body>
+<div id="map"></div>
+
+
+<script>
+    var highlightedLines = [];  // 保存红色高亮的折线
+    // 初始化地图
+    var map = new BMap.Map("map");
+    var centerPoint = new BMap.Point(121.399127, 31.321896);
+    map.centerAndZoom(centerPoint, 17);
+    map.enableScrollWheelZoom(true);
+
+    // 所有地点
+    var locations = [
+        {name: "图书馆", point: new BMap.Point(121.398817,31.322513)},
+        {name: "J楼", point: new BMap.Point(121.400461,31.321083)},
+        {name: "AJ楼", point: new BMap.Point(121.403169,31.319680)},
+        {name: "BJ楼", point: new BMap.Point(121.402886,31.320151)},
+        {name: "CJ楼", point: new BMap.Point(121.402521,31.320570)},
+        {name: "HB楼", point: new BMap.Point(121.403496,31.322097)},
+        {name: "钱伟长楼", point: new BMap.Point(121.401871,31.320811)},
+        {name: "外国语楼", point: new BMap.Point(121.401070,31.320020)},
+        {name: "尔美楼", point: new BMap.Point(121.397900,31.324954)},
+        {name: "益新楼", point: new BMap.Point(121.395731,31.321727)},
+        {name: "足球场", point: new BMap.Point(121.394954,31.319387)},
+        {name: "美术学院", point: new BMap.Point(121.40,31.32)},
+        {name: "游泳馆", point: new BMap.Point(121.400539,31.325200)},
+        {name: "水秀楼", point: new BMap.Point(121.402403,31.322177)},
+        {name: "西门", point: new BMap.Point(121.394247,31.320970)},
+        {name: "东门", point: new BMap.Point(121.403577,31.324130)},
+        {name: "南门", point: new BMap.Point(121.402427,31.317658)},
+        {name: "北门", point: new BMap.Point(121.395862,31.326006)},
+        {name: "未来技术学院", point: new BMap.Point(121.394229,31.325569)},
+        {name: "篮球场", point: new BMap.Point(121.394524,31.323775)},
+    ];
+
+    // 将地点名映射到坐标
+    var nameToPoint = {};
+    for (const loc of locations) {
+        nameToPoint[loc.name] = loc.point;
+
+        // 添加标记
+        var marker = new BMap.Marker(loc.point);
+        map.addOverlay(marker);
+        var label = new BMap.Label(loc.name, {offset: new BMap.Size(20, -10)});
+        marker.setLabel(label);
+    }
+
+    // 路径关系（你给的 27 条）
+    var routes = [
+        ["北门","未来技术学院"],
+        ["未来技术学院","篮球场"],
+        ["篮球场","益新楼"],
+        ["篮球场","西门"],
+        ["西门","益新楼"],
+        ["西门","足球场"],
+        ["北门","尔美楼"],
+        ["尔美楼","图书馆"],
+        ["图书馆","益新楼"],
+        ["尔美楼","游泳馆"],
+        ["游泳馆","东门"],
+        ["图书馆","水秀楼"],
+        ["图书馆","J楼"],
+        ["水秀楼","HB楼"],
+        ["东门","HB楼"],
+        ["南门","AJ楼"],
+        ["AJ楼","BJ楼"],
+        ["BJ楼","CJ楼"],
+        ["南门","外国语楼"],
+        ["南门","美术学院"],
+        ["外国语楼","J楼"],
+        ["外国语楼","钱伟长楼"],
+        ["钱伟长楼","水秀楼"],
+        ["CJ楼","HB楼"],
+        ["美术学院","J楼"],
+        ["美术学院","外国语楼"],
+        ["J楼","钱伟长楼"],
+        ["南门","足球场"],
+        ["钱伟长楼","CJ楼"]
+    ];
+
+    // 在地图上画所有线路（Polyline）
+    for (const [startName, endName] of routes) {
+        if (nameToPoint[startName] && nameToPoint[endName]) {
+            var polyline = new BMap.Polyline(
+                [nameToPoint[startName], nameToPoint[endName]],
+                {
+                    strokeColor: "#1E90FF",
+                    strokeWeight: 4,
+                    strokeOpacity: 0.8
+                }
+            );
+            map.addOverlay(polyline);
+        }
+    }
+
+    // path = ["南门","J楼","图书馆"]
+    function searchRoutePath(pathNames){
+        // === 1. 清除之前的红色路径 ===
+        for (let line of highlightedLines) {
+            map.removeOverlay(line);
+        }
+        highlightedLines = [];  // 清空数组
+
+        // === 2. 绘制新的路径 ===
+        for(let i=0;i<pathNames.length-1;i++){
+            let a = nameToPoint[pathNames[i]];
+            let b = nameToPoint[pathNames[i+1]];
+            let polyline = new BMap.Polyline(
+                [a, b],
+                {
+                    strokeColor:"#FF0000",
+                    strokeWeight:5,
+                    strokeOpacity:0.9
+                }
+            );
+
+            map.addOverlay(polyline);
+            highlightedLines.push(polyline);  // 保存到数组
+        }
+    }
+
+
+
+</script>
+</body>
+</html>
